@@ -6,6 +6,8 @@ Claude Code, Codex and Antigravity each research the question independently, wit
 
 It is built for questions where a single confident answer is not good enough: a choice between options with real tradeoffs, a claim that credible sources dispute, a technical architecture, a forecast.
 
+> **A tribunal is slow.** Plan on an hour or two from question to recommendation, with three agents running at high reasoning effort the whole time. It is for questions that are worth that. The skill tells you this and asks before it starts.
+
 ## Why three agents
 
 - **Uncorrelated errors.** Three different models with three different lenses make different mistakes, so the mistakes are easier to see.

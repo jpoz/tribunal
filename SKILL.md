@@ -1,6 +1,6 @@
 ---
 name: tribunal
-description: Run a "tribunal". Three AI agents (Claude Code, Codex, Antigravity) run side by side in Rex or Herdr panes and research one complicated, contentious or high-stakes question independently, critique each other, and get merged by you, the orchestrator, into a verified, sourced recommendation. Use it whenever the user says "tribunal", "council", "spin up the agents", "get three opinions", or "have the agents research X". Also use it when they want deep, multi-angle, evidence-checked research on a hard question (a choice between options with real tradeoffs, a claim that credible sources dispute, a technical architecture, a forecast), even if they don't name the method. It covers starting a new tribunal project from scratch, and running a new round (a BRIEF.md) on an existing one.
+description: Run a "tribunal". Three AI agents (Claude Code, Codex, Antigravity) run side by side in Rex or Herdr panes and research one complicated, contentious or high-stakes question independently, critique each other, and get merged by you, the orchestrator, into a verified, sourced recommendation. Use it whenever the user says "tribunal", "council", "spin up the agents", "get three opinions", or "have the agents research X". Also use it when they want deep, multi-angle, evidence-checked research on a hard question (a choice between options with real tradeoffs, a claim that credible sources dispute, a technical architecture, a forecast), even if they don't name the method. It covers starting a new tribunal project from scratch, and running a new round (a BRIEF.md) on an existing one. A full run takes an hour or more, so confirm with the user before starting one they did not ask for by name.
 ---
 
 # Tribunal
@@ -27,15 +27,21 @@ Look for `AGENTS.md` plus a `rounds/` folder in the working directory. Then run 
 
 `<skill>` below is the folder this SKILL.md is in.
 
-1. **Check the tools.** Run `<skill>/template/agents.sh check`. A tribunal needs Rex or Herdr, plus the `claude`, `codex` and `agy` commands. If the check reports an error or anything missing, stop and tell the user exactly what it said and what to install. Don't go on to gathering the question, and don't try to run the workers some other way.
-2. **Get the question.** Have the user describe the situation in their own words, then save it verbatim to `input.txt`. Only the user ever edits that file. Ask for the decision, the deadline, and what a good outcome looks like.
-3. **Scaffold the folder:**
+1. **Warn the user that this takes a long time, and get a yes.** Before anything else, tell them plainly:
+   - **Time:** a full tribunal usually takes an hour or two. Round 1 alone is 30 to 60 minutes, and Round 2 and your synthesis come after it.
+   - **Cost:** three agents run at high reasoning effort the whole time, so it uses a lot of tokens on all three accounts.
+   - **What they'll be asked:** to describe the question, and to approve starting the agents.
+
+   Go on only when they say yes. If they did not ask for a tribunal by name, offer it in one line with the time and cost, and wait for their answer. For a quick question, say that a tribunal is the wrong tool and just answer it.
+2. **Check the tools.** Run `<skill>/template/agents.sh check`. A tribunal needs Rex or Herdr, plus the `claude`, `codex` and `agy` commands. If the check reports an error or anything missing, stop and tell the user exactly what it said and what to install. Don't go on to gathering the question, and don't try to run the workers some other way.
+3. **Get the question.** Have the user describe the situation in their own words, then save it verbatim to `input.txt`. Only the user ever edits that file. Ask for the decision, the deadline, and what a good outcome looks like.
+4. **Scaffold the folder:**
    ```sh
    <skill>/scripts/new-tribunal.sh ~/Developer/<topic> <prefix> "<Title>" "<User's first name>"
    ```
    Pick a short prefix that doesn't clash with another tribunal's workers (on Herdr, check `herdr agent list`).
    The script copies `template/`: `AGENTS.md`, `ORCHESTRATOR.md`, `CLAUDE.md`, `agents.sh`, `rounds/wait-for-reports.sh`, `facts/`. It also lists the placeholders left to fill. It refuses to scaffold if neither Rex nor Herdr is installed.
-4. **Fill in AGENTS.md:**
+5. **Fill in AGENTS.md:**
    - `__QUESTION__`;
    - `__PURPOSE_AND_LIMITS__`;
    - the three `__LENS_*__`.
@@ -43,13 +49,13 @@ Look for `AGENTS.md` plus a `rounds/` folder in the working directory. Then run 
    Read `references/lenses.md` for how to write lenses and limits, with starting points for the common kinds of question: a choice between options, a contested question, a technical decision, a forecast. The limits matter most where the question touches a regulated subject (medicine, law, tax, investment). Write them before Round 1 so every agent inherits them.
 
    Also add any project-specific rules the user gives you, such as names never to search for, people to refer to only by role, or pronouns.
-5. **Write facts:** put what you already know into `facts/facts.md`, as facts only, each with a source. Ask for any documents that bear on the question (contracts, reports, data) and put them in `facts/records/`.
-6. **Start the workers.** Ask the user first: the flags let the agents run commands without approval, so confirm they're fine with that for this folder.
+6. **Write facts:** put what you already know into `facts/facts.md`, as facts only, each with a source. Ask for any documents that bear on the question (contracts, reports, data) and put them in `facts/records/`.
+7. **Start the workers.** Ask the user first: the flags let the agents run commands without approval, so confirm they're fine with that for this folder.
    - **On Rex:** run `./agents.sh start` from the project folder. It opens the three workers side by side in a new tab named `<prefix> tribunal`.
    - **On Herdr:** create three panes in the user's workspace, each at a shell prompt in the project folder. Then run `CLAUDE_PANE=.. CODEX_PANE=.. AGY_PANE=.. ./agents.sh start`.
    - **Check they are ready:** run `./agents.sh list`, then `./agents.sh read <agent>` for each one. A new folder usually brings up first-run dialogs: "do you trust this folder?" in Claude Code and Antigravity, and "update available" in Codex. A worker showing `blocked` is waiting on one. Tell the user what each dialog asks, and with their say answer it with `./agents.sh key <agent> <key>` (for example `enter`, `down`, `escape`). Skip updates. Go on only when all three sit at an empty input box.
    - Fill `__PANES__` in ORCHESTRATOR.md with where the workers run (the Rex tab name, or the Herdr pane ids).
-7. **Gather more facts.** Ask the user, in chat, only the questions that change the analysis. Record every answer in `facts/facts.md` with its source.
+8. **Gather more facts.** Ask the user, in chat, only the questions that change the analysis. Record every answer in `facts/facts.md` with its source.
 
 ## 2. Rounds 1 to 3
 
@@ -76,9 +82,10 @@ Write `deliverables/report.html`, or whatever form the user wants.
 ## 4. Later rounds
 
 When a new question comes up ("what if X changes?", "is the estimate for Y realistic?"), or a number in the deliverable has no evidence behind it:
-1. Write `rounds/rN-<slug>/BRIEF.md`, using the template in `references/rounds.md`. Quote the user's question, say what the current plan assumes, and give each agent its own part.
-2. Prompt all three and wait, in the background if you can. Check `./agents.sh list` to confirm all three show `working`. If one shows `blocked`, or no status at all, look at its screen with `./agents.sh read <agent>`.
-3. Verify and write `orchestrator-review.md`. Then update the deliverable, every derived piece and `facts/facts.md` in one pass. When you report back, list exactly what changed and where.
+1. Tell the user that a new round takes about as long as Round 1 did, usually 30 to 60 minutes, and that they can keep working while it runs.
+2. Write `rounds/rN-<slug>/BRIEF.md`, using the template in `references/rounds.md`. Quote the user's question, say what the current plan assumes, and give each agent its own part.
+3. Prompt all three and wait, in the background if you can. Check `./agents.sh list` to confirm all three show `working`. If one shows `blocked`, or no status at all, look at its screen with `./agents.sh read <agent>`.
+4. Verify and write `orchestrator-review.md`. Then update the deliverable, every derived piece and `facts/facts.md` in one pass. When you report back, list exactly what changed and where.
 
 If the answer to a question is sitting in a document the user has, offer to read it instead of running a round. Ask permission to open their email or files first. Then cite the clause, and record the fact with its source.
 
