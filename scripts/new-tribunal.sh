@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scaffold a tribunal project folder.
 # Usage: new-tribunal.sh <dir> <prefix> "<title>" "<user name>"
-#   prefix: short name prefix for the workers, e.g. cc -> cc-claude, cc-codex, cc-agy.
+#   prefix: short name prefix for the workers, e.g. db -> db-claude, db-codex, db-agy.
 #           Must not clash with another tribunal's workers (on Herdr, names in `herdr agent list`).
 # Leaves __QUESTION__, __PURPOSE_AND_LIMITS__, __LENS_*__, __PANES__
 # placeholders for the orchestrator to fill in by hand (grep -rn '__[A-Z_]*__' <dir>).

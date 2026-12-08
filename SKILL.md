@@ -18,10 +18,9 @@ description: Run a "tribunal". Three AI agents (Claude Code, Codex, Antigravity)
 
 ## Is a project already running?
 
-Look for `AGENTS.md` plus a `rounds/` folder in the working directory. Then run `./agents.sh list` to see the project's workers, which share a prefix (for example `cc-claude`, `cc-codex`, `cc-agy`).
+Look for `AGENTS.md` plus a `rounds/` folder in the working directory. Then run `./agents.sh list` to see the project's workers, which share a prefix (for example `db-claude`, `db-codex`, `db-agy`).
 - **If yes,** skip to "Later rounds". Read the project's AGENTS.md, ORCHESTRATOR.md, the facts file and the latest synthesis first. If a worker shows `not started` or `exited`, start it again with `./agents.sh start <agent>`, after asking the user.
 - **If the user has several tribunal projects,** make sure you prompt the right set. Each project's `agents.sh` only reaches its own workers, so run it from the project the question belongs to. Don't prompt another project's agents without the user's say. If "the tribunal" is ambiguous, use the agents of the project you're in and tell the user which ones you used.
-- **Older projects** have `start-agents.sh` and no `agents.sh`. They are Herdr only: use `herdr agent list` and `herdr agent prompt <prefix>-<agent> "<text>"` as their CLAUDE.md says. Their orchestrator notes are in CLAUDE.md, not ORCHESTRATOR.md. Some also have an `interview/` folder, a phone question page this skill no longer includes: leave it alone unless the user asks about it.
 
 ## 1. Set up a new tribunal
 
